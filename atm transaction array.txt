@@ -1,0 +1,131 @@
+#include<stdio.h>
+#define SIZE 20
+int top=-1,a[SIZE],pin=4152,money=3000;
+main()
+{
+top++;
+a[top]=money;
+int c,p;
+char ans;
+printf("\nENTER YOUR PIN=");
+scanf("%d",&p);
+if(p==pin)
+{
+system("cls");
+printf("\n\n WELCOME TO CIU BANK");
+printf("\n\nPLEASE ENTER YOUR CHOICE:");
+printf("\n1)DEPOSIT MONEY");
+printf("\n2)WITHDRAW MONEY");
+printf("\n3)CHECK BALANCE");
+tag:
+printf("\n\nENTER YOUR CHOICE=");
+scanf("%d",&c);
+switch(c)
+{
+case 1:
+system("cls");
+push();
+break;
+case 2:
+system("cls");
+pop();
+break;
+case 3:
+system("cls");
+peek();
+break;
+default:
+system("cls");
+printf("INVALID CHOICE!!");
+break;
+}
+printf("\n\n\nDO YOU WISH TO HAVE ANOTHER TRANSCATION?(y/n):");
+fflush(stdin);
+scanf("%c",&ans);
+if(ans=='y'||ans=='Y')
+{
+system("cls");
+goto tag;
+}
+else if(ans=='n'||ans=='N')
+{
+system("cls");
+printf("THANK YOU FOR USING OUR ATM");
+}
+}
+else
+printf("ENTER A VALID PIN NUMBER");
+}
+void push()
+{
+int x,amount=0,temp=0;
+temp=a[top];
+if(top==SIZE-1)
+{
+
+printf("\nPLEASE ENTER VALID CHOICE");
+}
+else
+{
+label:
+printf("\nENTER AMOUNT TO BE DEPOSITED=");
+scanf("%d",&x);
+if(x%500!=0)
+{
+printf("\nPLEASE ENTER THE AMOUNT IN MULTIPLES OF 500");
+goto label;
+}
+else
+{
+printf("\nAMOUNT DEPOSITED SUCESSFULLY");
+}
+amount=temp+x;
+top++;
+a[top]=amount;
+}
+}
+void pop()
+{
+int temp,w,balance=0;
+if(top==-1)
+{
+printf("\nYOUR ACCOUNT IS EMPTY");
+}
+else
+{
+temp=a[top];
+top--;
+flag:
+printf("\nAMOUNT TO BE WITHDRAWN=");
+scanf("%d",&w);
+if(w%500!=0)
+{
+printf("\nPLEASE ENTER THE AMOUNT IN MULTIPLES OF 500");
+goto flag;
+}
+else if(w>temp)
+{
+printf("\nINSUFFICENT BALANCE");
+}
+else
+{
+printf("\nAMOUNT WITHDRAWN SUCESSFULLY");
+printf("\n\nPLEASE COLLECT CASH");
+}
+balance=temp-w;
+top++;
+a[top]=balance;
+}
+}
+void peek()
+{
+if(top==-1)
+{
+printf("\nYOUR ACCOUNT IS EMPTY");
+return -1;
+}
+else
+{
+printf("YOUR CURRENT BALANCE IS=%d",a[top]);
+}
+}

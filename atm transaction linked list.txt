@@ -1,0 +1,212 @@
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX_NAME_LENGTH 20
+
+// Define a structure to represent a user
+typedef struct user {
+    char name[MAX_NAME_LENGTH];
+    double balance;
+} User;
+
+// Define a structure to represent a node in the linked list stack
+typedef struct node {
+    User user;
+    struct node* next;
+} Node;
+User user;
+// Declare global variables to store the top of the stack and the size of the stack
+Node* top = NULL;
+int size = 0;
+
+// Function to push a user onto the stack
+void push(User user) {
+    // Allocate memory for the new node
+    Node* new_node = (Node*)malloc(sizeof(Node));
+
+    // Set the new node's user to the given user
+    new_node->user = user;
+
+    // Set the new node's next pointer to the current top of the stack
+    new_node->next = top;
+
+    // Set the top of the stack to the new node
+    top = new_node;
+
+    // Increment the size of the stack
+    size++;
+}
+
+// Function to pop a user from the stack
+User pop() {
+    // Check if the stack is empty
+    if (top == NULL) {
+        printf("Error: Stack is empty\n");
+        User empty_user = {"", 0};
+        return empty_user;
+    }
+
+    // Store the user at the top of the stack
+    User user = top->user;
+
+    // Store a pointer to the current top of the stack
+    Node* temp = top;
+
+    // Set the top of the stack to the next node in the stack
+    top = top->next;
+
+    // Free the memory for the old top of the stack
+    free(temp);
+
+    // Decrement the size of the stack
+    size--;
+
+    // Return the user that was popped
+    return user;
+}
+
+// Function to print the balance of a user
+void print_balance(User user) {
+    printf("%s's balance is %.2f\n", user.name, user.balance);
+}
+
+// Function to deposit money into a user's account
+void deposit(User* user, double amount) {
+    user->balance += amount;
+    printf("%.2f deposited into %s's account\n", amount, user->name);
+    print_balance(*user);
+}
+
+// Function to withdraw money from a user's account
+void withdraw(User* user, double amount) {
+    // Check if the user has sufficient funds
+    if (user->balance < amount) {
+        printf("Error: %s has insufficient funds\n", user->name);
+        return;
+    }
+
+    user->balance -= amount;
+    printf("%.2f withdrawn from %s's account\n", amount, user->name);
+    print_balance(*user);
+}
+
+// Function to transfer money from one user's account to another user's account
+void transfer(User* sender, User* receiver, double amount) {
+    // Check if the sender has sufficient funds
+    if (sender->balance < amount) {
+        printf("Error: %s has insufficient funds\n", sender->name);
+        return;
+    }
+
+    sender->balance -= amount;
+    receiver->balance += amount;
+    printf("%.2f transferred from %s's account to %s's account\n", amount, sender->name, receiver->name);
+    printf("%s's new balance is %.2f\n", sender->name, sender->balance);
+    printf("%s's new balance is %.2f\n", receiver->name, receiver->balance);
+}
+int main() {
+    int choice;
+    char name[MAX_NAME_LENGTH];
+    int amount;
+    char receiver_name;
+
+    while (1) {
+
+        // Print the menu options
+        printf("\n1. Create a new account\n");
+        printf("2. Deposit money\n");
+        printf("3. Withdraw money\n");
+        printf("4. Transfer money\n");
+        printf("5. Exit\n");
+
+        // Get the user's choice
+        printf("\nEnter your choice: ");
+        scanf("%d", &choice);
+
+        switch (choice) {
+            case 1:
+                // Create a new account
+                printf("\nEnter the name of the user: ");
+                scanf("\n%[^\n]",&name);
+                strcpy(user.name,name);
+                printf("Enter the initial balance: ");
+                scanf("%d",&amount);
+                User new_user = {name,amount};
+                push(new_user);
+                printf("\nAccount created successfully\n");
+                print_balance(top->user);
+                break;
+            case 2:
+                // Deposit money
+                printf("\nEnter the name of the user: ");
+                scanf("\n%[^\n]",&name);
+                printf("Enter the amount to deposit: ");
+                scanf("%d",&amount);
+                Node* current_node = top;
+                while (current_node != NULL) {
+                    if (strcmp(current_node->user.name, name) == 0) {
+                        deposit(&(current_node->user), amount);
+                        break;
+                    }
+                    current_node = current_node->next;
+                }
+                if (current_node == NULL) {
+                    printf("Error: User not found\n");
+                }
+                break;
+            case 3:
+                // Withdraw money
+                printf("\nEnter the name of the user: ");
+                scanf("\n%[^\n]", name);
+                printf("Enter the amount to withdraw: ");
+                scanf("%d", &amount);
+                current_node = top;
+                while (current_node != NULL) {
+                    if (strcmp(current_node->user.name, name) == 0) {
+                        withdraw(&(current_node->user), amount);
+                        break;
+                    }
+                    current_node = current_node->next;
+                }
+                if (current_node == NULL) {
+                    printf("Error: User not found\n");
+                }
+                break;
+            case 4:
+                // Transfer money
+                printf("\nEnter the name of the sender: ");
+                scanf("\n%[^\n]", name);
+                printf("Enter the name of the receiver: ");
+                scanf("\n%[^\n]", receiver_name);
+                printf("Enter the amount to transfer: ");
+                scanf("%d", &amount);
+                Node* sender_node = NULL;
+                Node* receiver_node = NULL;
+                current_node = top;
+                while (current_node != NULL) {
+                    if (strcmp(current_node->user.name, name) == 0) {
+                        sender_node = current_node;
+                    } else if (strcmp(current_node->user.name, receiver_name) == 0) {
+                        receiver_node = current_node;
+                    }
+                    current_node = current_node->next;
+                }
+                if (sender_node == NULL || receiver_node == NULL) {
+                    printf("Error: Invalid sender or receiver\n");
+                } else {
+                    transfer(&(sender_node->user), &(receiver_node->user), amount);
+                }
+                break;
+            case 5:
+                // Exit the program
+                exit(0);
+            default:
+                // Invalid choice
+                printf("\nInvalid choice\n");
+                break;
+        }
+    }
+
+    return 0;
+}
